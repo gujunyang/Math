@@ -21,6 +21,7 @@
  13. 归档隔离：_archive/ 不进入板书索引、复习队列
  14. 结构精简：旧编号目录不存在；新编号目录存在
  15. 活跃文件不出现旧编号路径（排除归档、历史变更记录、历史迁移 Prompt、本脚本）
+ 16. 本轮 AISC5020 已执行统一模板的板书格式
 
 退出码：0 = 全绿；1 = 有错。
 """
@@ -475,6 +476,97 @@ for base, dirs, files in os.walk(REPO_ROOT):
                 if pat in line:
                     err(f"活跃文件出现旧编号路径「{pat}」: {relp}:{i}")
                     break
+
+
+# ---- 16. AISC5020 第 01–18 课的正式板书 ----
+BOARD_SECTIONS = (
+    "引入", "直觉", "几何", "公式卡", "完整手算", "独立复现",
+    "易错点与重点答疑", "与已学及机器学习的关系", "分层自测",
+)
+
+
+def check_lesson_board(path, lesson, existing_images):
+    board = read_text(path)
+    name = os.path.basename(path)
+
+    def issue(message):
+        err(f"{name}：{message}")
+
+    sections = re.split(r"^## (.+)$", board, flags=re.M)
+    if sections[1::2] != [f"{i} {label}" for i, label in enumerate(BOARD_SECTIONS, 1)]:
+        issue("九段标题或顺序与板书模板不一致")
+        return
+    header, _, _, geometry, cards, worked, practice, pitfalls, _, quiz = sections[::2]
+    fields = ("会话ID", "日期", "对应课次与材料页码", "对应概念 id", "修订记录")
+    for field in fields:
+        if not re.search(rf"^- {field}[：:][ \t]*(?:\n[ \t]+- )?\S", header, re.M):
+            issue(f"缺少头部字段或内容：{field}")
+
+    images = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", geometry)
+    if not images or "**看图**" not in geometry:
+        issue("几何段缺少配图或看图说明")
+    for image_path in images:
+        image_path = image_path.strip("<>")
+        if not os.path.isfile(os.path.join(os.path.dirname(path), image_path)):
+            issue(f"几何配图不存在：{image_path}")
+        if (lesson >= 16 and image_path not in existing_images
+                and not re.fullmatch(r"[A-Za-z0-9_.-]+\.png", os.path.basename(image_path))):
+            issue(f"新课 PNG 请用英文文件名：{image_path}")
+
+    lines = board.splitlines()
+    fences = [i for i, line in enumerate(lines) if line.strip() == "$$"]
+    if len(fences) % 2:
+        issue("独立公式缺少结束定界符")
+    for start, end in zip(fences[::2], fences[1::2]):
+        if (start and lines[start - 1].strip()) or (end + 1 < len(lines) and lines[end + 1].strip()):
+            issue(f"第 {start + 1} 行公式块前后须留空行")
+
+    parts = re.split(r"^### (.+)$", cards, flags=re.M)
+    if len(parts) == 1:
+        issue("缺少编号公式卡")
+    for i, (title, body) in enumerate(zip(parts[1::2], parts[2::2]), 1):
+        if not re.fullmatch(rf"4\.{i} .+（[^）]*[A-Za-z][^）]*）", title):
+            issue(f"公式卡标题或编号有误：{title}")
+        required = ("符号", "意义与场景", "例（生活版）", "背景与题干", "Step 0｜拆公式")
+        labels = re.findall(r"^\*\*([^*\n]+)\*\*", body, re.M)
+        if not body.lstrip().startswith("$$\n") or labels[:5] != list(required):
+            issue(f"4.{i} 核心公式或五行卡字段顺序有误")
+        steps = labels[5:-2]
+        if (not steps or any(not re.fullmatch(rf"Step {j}(?:[｜ ·].*)?", label)
+                             for j, label in enumerate(steps, 1)) or labels[-2:] != ["检查", "解读"]):
+            issue(f"4.{i} 生活例须逐步分行，最后列检查与解读")
+
+    if not re.search(r"^\*\*第 1 步\*\*", worked, re.M):
+        issue("完整手算缺少分行步骤")
+    if not practice.strip() or re.match(r"(?:请|遮住答案，)?(?:去)?做第\s*9\s*节", practice.strip()):
+        issue("第 6 节应自带一道换数微复现题")
+    before, sep, after = pitfalls.partition("### 重点答疑 / 课件勘误")
+    if not 3 <= len(re.findall(r"^(?:[-*]|\d+\.)\s+\S", before, re.M)) <= 5 or not sep or not after.strip():
+        issue("第 7 节应同时有 3–5 条考场易错点和重点答疑")
+    if re.findall(r"^### (.+)$", quiz, re.M) != ["独立练习", "参考答案（先自己做完再看）"]:
+        issue("第 9 节练习与答案标题或顺序有误")
+    solutions = quiz.partition("### 参考答案（先自己做完再看）")[2]
+    if not re.search(r"(?:§\s*6|第\s*6\s*节).{0,8}(?:微复现|独立复现)", solutions):
+        issue("参考答案缺少第 6 节微复现解答")
+
+
+if progress and (progress.get("course") or {}).get("id") == "AISC5020":
+    board_dir = p("学习内容", "04_板书")
+    if os.path.isdir(board_dir):
+        lessons = []
+        existing_images = set()
+        for filename in sorted(os.listdir(board_dir)):
+            match = re.fullmatch(r"S\d+_第(\d+)课_.+\.md", filename)
+            if not match:
+                continue
+            lesson, path = int(match[1]), os.path.join(board_dir, filename)
+            if lesson <= 15:
+                existing_images.update(ref.strip("<>") for ref in re.findall(
+                    r"!\[[^\]]*\]\(([^)]+)\)", read_text(path)))
+            if 1 <= lesson <= 18:
+                lessons.append((path, lesson))
+        for path, lesson in lessons:
+            check_lesson_board(path, lesson, existing_images)
 
 
 # ---- 输出 -----------------------------------------------------------------

@@ -3,7 +3,7 @@
     "id": "AISC5020",
     "name": "Mathematics & Statistics for AI",
     "term": "2026-27 Term 1",
-    "status": "第 05 课 Bernoulli 似然与贝叶斯更新，独立练习待作答",
+    "status": "已讲至第 15 课「拉格朗日对偶与二次规划」。第 13、14 课 HW3 同型题与第 15 课对偶练习待作答",
     "materials": [
       "AISCI5020/2627T1_AISC5020_Lecture01.pdf",
       "AISCI5020/2627T1_AISC5020_Lecture02.pdf",
@@ -29,7 +29,7 @@
     "preferences_pending": false,
     "teaching_preferences": "按概念选择生活例子，详细解释引入与直觉。专业词首次出现就用白话联系例子解释，关键旧词随用随提醒。"
   },
-  "current_stage": "S018 第 05 课用打印机分组图讲解单次与样本似然、对数似然、证据和后验。第 2、3 题待独立写似然并根据失败更新概率。第 04 课独练仍待作答。",
+  "current_stage": "第 13、14 课按 HW3 Q3、Q4 讲授等式乘子、KKT 分支与全局性证明。当前 S028 第 15 课从可行上界与对偶下界讲到标量二次规划和鞍点。三课第 2 题均待独立作答；第 10 课自测、第 11 课第 2 题与第 12 课第 2、3 题仍待作答。",
   "concepts": [
     {
       "id": "joint_conditional",
@@ -99,126 +99,126 @@
       "name": "Fisher 信息与 Jeffreys 先验",
       "priority": "必学",
       "prereq": "mle",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "conjugate_prior",
       "name": "Beta 共轭后验与后验均值",
       "priority": "必学",
       "prereq": "bayes_rule、fisher_information",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "cross_entropy_kl",
       "name": "交叉熵、KL 与拟合目标",
       "priority": "掌握",
       "prereq": "entropy、mle",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "map",
       "name": "最大后验估计与 MLE 对照",
       "priority": "掌握",
       "prereq": "mle、bayes_rule",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "loss_regularization",
       "name": "损失、偏差与方差、正则化",
       "priority": "掌握",
       "prereq": "mle、total_variance、map",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "bayesian_network",
       "name": "贝叶斯网络与联合分解",
       "priority": "掌握",
       "prereq": "joint_conditional、bayes_rule",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "d_separation",
       "name": "图上的条件独立与 d-separation",
       "priority": "了解",
       "prereq": "bayesian_network",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "bn_inference",
       "name": "证据、边缘化与归一化",
       "priority": "掌握",
       "prereq": "bayesian_network、bayes_rule",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "gradient_hessian",
       "name": "导数、梯度与 Hessian",
       "priority": "掌握",
       "prereq": "—",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "convexity",
       "name": "凸集、凸函数与全局最优",
       "priority": "必学",
       "prereq": "gradient_hessian",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "gradient_descent",
       "name": "固定步长梯度下降",
       "priority": "必学",
       "prereq": "gradient_hessian、convexity",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "step_stability",
       "name": "曲率、条件数与稳定步长",
       "priority": "必学",
       "prereq": "gradient_descent",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "line_search",
       "name": "线搜索与 Armijo 回溯",
       "priority": "必学",
       "prereq": "step_stability",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "lagrange",
       "name": "等式约束、乘子与全局性验证",
       "priority": "必学",
       "prereq": "convexity、gradient_hessian",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "kkt",
       "name": "KKT 条件与活跃集",
       "priority": "必学",
       "prereq": "lagrange",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "constraint_qualification",
       "name": "约束资格与最优性条件",
       "priority": "掌握",
       "prereq": "kkt",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "duality",
       "name": "对偶函数、界与鞍点",
       "priority": "掌握",
       "prereq": "kkt",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "quadratic_program",
       "name": "二次规划的原始与对偶解",
       "priority": "了解",
       "prereq": "duality",
-      "status": "本轮待学"
+      "status": "学习中"
     },
     {
       "id": "sgd",
@@ -318,11 +318,119 @@
       "date": "2026-11-25",
       "next_review": "2026-11-26",
       "reviews": 0
+    },
+    {
+      "concept": "fisher_information",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "conjugate_prior",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "cross_entropy_kl",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "map",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "loss_regularization",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "bayesian_network",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "d_separation",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "bn_inference",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "gradient_hessian",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "convexity",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "gradient_descent",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "step_stability",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "line_search",
+      "date": "2026-11-25",
+      "next_review": "2026-11-26",
+      "reviews": 0
+    },
+    {
+      "concept": "lagrange",
+      "date": "2026-11-26",
+      "next_review": "2026-11-27",
+      "reviews": 0
+    },
+    {
+      "concept": "kkt",
+      "date": "2026-11-26",
+      "next_review": "2026-11-27",
+      "reviews": 0
+    },
+    {
+      "concept": "constraint_qualification",
+      "date": "2026-11-26",
+      "next_review": "2026-11-27",
+      "reviews": 0
+    },
+    {
+      "concept": "duality",
+      "date": "2026-11-26",
+      "next_review": "2026-11-27",
+      "reviews": 0
+    },
+    {
+      "concept": "quadratic_program",
+      "date": "2026-11-26",
+      "next_review": "2026-11-27",
+      "reviews": 0
     }
   ],
-  "sessions_count": 6,
-  "session_counter": 18,
-  "current_session_id": "S018",
+  "sessions_count": 16,
+  "session_counter": 28,
+  "current_session_id": "S028",
   "session_index": [
     {
       "id": "S013",
@@ -358,10 +466,70 @@
       "id": "S018",
       "date": "2026-11-25",
       "topic": "第 05 课 Bernoulli 似然与贝叶斯更新",
+      "status": "已结束"
+    },
+    {
+      "id": "S019",
+      "date": "2026-11-25",
+      "topic": "第 06 课 Fisher 信息与 Jeffreys 先验",
+      "status": "已结束"
+    },
+    {
+      "id": "S020",
+      "date": "2026-11-25",
+      "topic": "第 07 课 Beta 共轭后验与后验均值",
+      "status": "已结束"
+    },
+    {
+      "id": "S021",
+      "date": "2026-11-25",
+      "topic": "第 08 课 从似然到损失与正则化",
+      "status": "已结束"
+    },
+    {
+      "id": "S022",
+      "date": "2026-11-25",
+      "topic": "第 09 课 后验预测与贝叶斯网络入门",
+      "status": "已结束"
+    },
+    {
+      "id": "S023",
+      "date": "2026-11-25",
+      "topic": "第 10 课 统计三题同型自测与订正",
+      "status": "已结束"
+    },
+    {
+      "id": "S024",
+      "date": "2026-11-25",
+      "topic": "第 11 课 凸性与固定步长梯度下降",
+      "status": "已结束"
+    },
+    {
+      "id": "S025",
+      "date": "2026-11-25",
+      "topic": "第 12 课 曲率、步长与回溯线搜索",
+      "status": "已结束"
+    },
+    {
+      "id": "S026",
+      "date": "2026-11-26",
+      "topic": "第 13 课 等式约束与拉格朗日乘子",
+      "status": "已结束"
+    },
+    {
+      "id": "S027",
+      "date": "2026-11-26",
+      "topic": "第 14 课 不等式约束与 KKT",
+      "status": "已结束"
+    },
+    {
+      "id": "S028",
+      "date": "2026-11-26",
+      "topic": "第 15 课 拉格朗日对偶与二次规划",
       "status": "进行中"
     }
   ],
-  "last_session": "S017",
+  "last_session": "S027",
   "legacy": {
     "course": "AISC5000_2026秋",
     "archive": "_archive/AISC5000_2026秋/",

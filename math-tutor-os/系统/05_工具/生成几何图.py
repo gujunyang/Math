@@ -9,7 +9,7 @@
 说明：几何示意优先，配色统一（蓝=主向量，红=次向量，灰=辅助线）。
 """
 import os
-from math import comb
+from math import comb, lgamma
 
 import matplotlib
 
@@ -1845,6 +1845,151 @@ def fig_shooting_expectation():
     save(fig, "第01课_分组均值与整体均值.png")
 
 
+def fig_fisher_print_rate():
+    shift = np.linspace(-0.12, 0.12, 241)
+    fig, ax = plt.subplots(figsize=(7, 3.6), layout="constrained")
+    for rate, color in [(0.5, BLUE), (0.8, RED)]:
+        candidate = rate + shift
+        # Average the two possible log-likelihood changes under the true rate.
+        drop = (rate * np.log(rate / candidate)
+                + (1 - rate) * np.log((1 - rate) / (1 - candidate)))
+        ax.plot(shift, drop, color=color, lw=2.5, label=f"真实成功率 {rate:.0%}")
+    ax.scatter([0], [0], s=28, color="#343a40", zorder=3)
+    ax.set(xlabel="候选成功率与真实成功率之差（百分点）", ylabel="平均对数似然下降量",
+           xticks=[-0.1, -0.05, 0, 0.05, 0.1], xticklabels=["−10", "−5", "0", "+5", "+10"],
+           title="把成功率猜偏一点，平均会损失多少对数似然？")
+    ax.grid(axis="y", alpha=0.2)
+    ax.spines[["right", "top"]].set_visible(False)
+    ax.legend(frameon=False)
+    save(fig, "第06课_成功率附近的平均对数似然.png")
+
+
+def fig_wait_time_descent():
+    fig, ax = plt.subplots(figsize=(7.4, 3.7), layout="constrained")
+    predictions = np.linspace(1.7, 9.1, 250)
+    ax.plot(predictions, (predictions - 6)**2 + 4, color=BLUE, lw=2.4)
+    points = [2, 4, 5, 5.5, 6]
+    heights = [(x - 6)**2 + 4 for x in points]
+    for start, end in zip(range(3), range(1, 4)):
+        ax.annotate("", xy=(points[end], heights[end]), xytext=(points[start], heights[start]),
+                    arrowprops=dict(arrowstyle="->", lw=1.6, color="#a44b32",
+                                    shrinkA=4, shrinkB=4, connectionstyle="arc3,rad=-0.15"))
+    ax.scatter(points[:4], heights[:4], color=BLUE, zorder=3)
+    ax.scatter(6, 4, color=GREEN, zorder=4)
+    for x, y, label, offset in zip(points, heights, ["起点", "第 1 步", "第 2 步", "第 3 步", "最低点"],
+                                   [(9, 1), (-40, 1), (-37, -12), (0, 13), (7, -10)]):
+        ax.annotate(label, (x, y), xytext=offset, textcoords="offset points")
+    ax.set(xlabel="屏幕统一报出的等待时间（分钟）", ylabel="平均平方误差（平方分钟）",
+           title="每次重算斜率，预测逐步移向谷底", ylim=(2.0, 24))
+    ax.spines[["right", "top"]].set_visible(False)
+    ax.grid(axis="y", alpha=0.18)
+    save(fig, "第11课_等待时间的三次更新.png")
+
+
+def fig_step_size_contours():
+    fig, ax = plt.subplots(figsize=(6.8, 4.5), layout="constrained")
+    x, y = np.meshgrid(np.linspace(-4.5, 4.5, 260), np.linspace(-2.4, 2.0, 220))
+    levels = ax.contour(x, y, (x**2 + 8*y**2)/2, levels=[0.5, 2, 6, 12, 18],
+                        colors="#85929e", linewidths=1)
+    ax.clabel(levels, inline=True, fontsize=9, fmt="%g")
+    ax.axhline(0, color="#cccccc", lw=0.6, zorder=0)
+    ax.axvline(0, color="#cccccc", lw=0.6, zorder=0)
+    for step, color in [(3/8, "#ab5038"), (1/8, BLUE)]:
+        point = (2 - 2*step, 1 - 8*step)
+        ax.annotate("", xy=point, xytext=(2, 1),
+                    arrowprops=dict(arrowstyle="-|>", color=color, lw=2.2))
+        ax.scatter(*point, color=color, s=28, zorder=4)
+        ax.annotate(f"步长 {step:g}", point, xytext=(8, 4), textcoords="offset points", color=color)
+    ax.scatter(2, 1, color="#333333", zorder=4)
+    ax.annotate("起点 (2, 1)", (2, 1), xytext=(8, 6), textcoords="offset points")
+    ax.scatter(0, 0, color=GREEN, zorder=4)
+    ax.annotate("最低点", (0, 0), xytext=(-15, 6), textcoords="offset points", color=GREEN)
+    ax.set(aspect="equal", xlabel="水平偏差 x", ylabel="竖直偏差 y",
+           title="从同一点沿同一方向出发，两种步长落在哪条等高线上？")
+    save(fig, "第12课_椭圆等高线与试步.png")
+
+
+def fig_quiz_batch_counts():
+    trials = 8
+    counts = np.arange(trials + 1)
+    fig, ax = plt.subplots(figsize=(7.5, 3.45), layout="constrained")
+    for rate, shift, color in [(3/8, -0.19, BLUE), (5/8, 0.19, "#ad5736")]:
+        probabilities = [comb(trials, k) * rate**k * (1-rate)**(trials-k) for k in counts]
+        ax.bar(counts + shift, probabilities, width=0.36, color=color,
+               label=f"固定本批合格率为 {rate:.1%}")
+    ax.set(xlabel="一批 8 件中的合格件数", ylabel="给定本批合格率后的概率",
+           xticks=counts, ylim=(0, 0.38), title="锁定本批合格率以后，合格件数仍然会变")
+    ax.legend(frameon=False, fontsize=10, loc="upper center", ncol=2)
+    ax.spines[["right", "top"]].set_visible(False)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", alpha=0.18)
+    save(fig, "第10课_两种合格率下的件数.png")
+
+
+def fig_printer_alert():
+    fig, (graph, counts) = plt.subplots(
+        2, 1, figsize=(7.7, 4.1), height_ratios=[1, 1.4], layout="constrained")
+    graph.set(xlim=(0, 1), ylim=(0, 1), title="灯亮时，留下的是哪些纸？")
+    graph.set_axis_off()
+    for x, label, color in [(0.16, "纸型 T", BLUE), (0.5, "卡纸 J", BLUE),
+                            (0.84, "红灯 R", "#a64a32")]:
+        graph.text(x, 0.48, label, va="center", ha="center", fontsize=14, color=color,
+                   bbox=dict(boxstyle="round,pad=0.55", facecolor="white", edgecolor=color, lw=2))
+    for start, end in [(0.25, 0.41), (0.59, 0.75)]:
+        graph.annotate("", xy=(end, 0.48), xytext=(start, 0.48),
+                       arrowprops=dict(arrowstyle="->", color="#525960", lw=1.8))
+    for row, (jam, clear) in enumerate([(12, 18), (18, 2)]):
+        counts.barh(row, jam, height=0.45, color=BLUE, label="真卡纸且亮灯" if row == 0 else None)
+        counts.barh(row, clear, left=jam, height=0.45, color="#ad5736",
+                    label="没卡纸但亮灯" if row == 0 else None)
+        counts.text(jam/2, row, str(jam), va="center", ha="center", color="white", weight="bold")
+        counts.text(jam + clear/2, row, str(clear), va="center", ha="center", color="white", weight="bold")
+        counts.text(jam + clear + 0.45, row, f"共 {jam+clear} 张", va="center")
+    counts.set(xlim=(0, 36), ylim=(-0.6, 1.65), yticks=[0, 1],
+               yticklabels=["普通纸（原有 160 张）", "厚纸（原有 40 张）"],
+               xlabel="按模型比例折算的亮灯张数（原有 200 张）")
+    counts.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.55, -0.38))
+    counts.spines[["right", "top", "left"]].set_visible(False)
+    save(fig, "第09课_亮灯记录里的两种纸.png")
+
+
+def fig_print_prediction_loss():
+    rates = np.array([0.75, 0.99])
+    success = -0.75 * np.log(rates)
+    failure = -0.25 * np.log(1 - rates)
+    fig, ax = plt.subplots(figsize=(7.2, 2.8), layout="constrained")
+    rows = [1, 0]
+    ax.barh(rows, success, height=0.37, color=BLUE, label="三页成功的贡献")
+    ax.barh(rows, failure, left=success, height=0.37, color="#b35a35", label="一页卡纸的贡献")
+    for y, total in zip(rows, success + failure):
+        ax.text(total + 0.025, y, f"{total:.3f}", va="center", weight="bold")
+    ax.set(yticks=rows, yticklabels=["甲报 75%", "乙报 99%"], xlim=(0, 1.33),
+           ylim=(-0.58, 1.48), xlabel="平均每页的对数损失（nat）",
+           title="同样报对三页，哪一个预报给卡纸留足了机会？")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.29), ncol=2, frameon=False)
+    ax.spines[["right", "top", "left"]].set_visible(False)
+    ax.grid(axis="x", alpha=0.18)
+    ax.set_axisbelow(True)
+    save(fig, "第08课_四页预测的损失.png")
+
+
+def fig_beta_print_update():
+    rate = np.linspace(0.01, 0.99, 801)
+    fig, ax = plt.subplots(figsize=(7, 3.6), layout="constrained")
+    curves = [(0.5, 0.5, GRAY, "--", "打印前"), (3.5, 1.5, BLUE, "-", "三次成功、一次失败后")]
+    for a, b, color, style, label in curves:
+        scale = np.exp(lgamma(a + b) - lgamma(a) - lgamma(b))
+        density = scale * rate ** (a - 1) * (1 - rate) ** (b - 1)
+        ax.plot(rate, density, color=color, ls=style, lw=2.5, label=label)
+    ax.axvline(0.7, color="#935500", lw=1.5, ls=":", label="后验均值 0.70")
+    ax.set(xlim=(0, 1), ylim=(0, None), xlabel="这台打印机可能的成功率 θ",
+           ylabel="概率密度", title="同一台打印机，观察四页记录前后")
+    ax.grid(axis="y", alpha=0.2)
+    ax.spines[["right", "top"]].set_visible(False)
+    ax.legend(frameon=False, loc="upper center")
+    save(fig, "第07课_四页记录前后的成功率密度.png")
+
+
 def fig_printer_update():
     from matplotlib.patches import Rectangle
 
@@ -1860,6 +2005,23 @@ def fig_printer_update():
            title="同一批成功格，来自哪一型打印机？")
     ax.axis("off")
     save(fig, "第05课_一次打印成功后的概率.png")
+
+
+def fig_printer_likelihood():
+    rate = np.linspace(0, 1, 301)
+    fig, ax = plt.subplots(figsize=(6.9, 3.4), layout="constrained")
+    ax.plot(rate, rate * (1 - rate), color=BLUE, lw=2.5)
+    for name, p, offset in [("B 型", 0.3, (-12, 12)), ("A 型", 0.9, (-36, -4))]:
+        height = p * (1 - p)
+        ax.vlines(p, 0, height, color=GRAY, linestyle="dashed", linewidth=1)
+        ax.scatter(p, height, s=48, color=BLUE, zorder=3)
+        ax.annotate(f"{name}  {height:.2f}", (p, height), xytext=offset,
+                    textcoords="offset points", ha="center")
+    ax.set(xlim=(0, 1), ylim=(0, 0.30), xticks=[0, 0.3, 0.5, 0.9, 1],
+           xlabel="假设这台机器每页的成功率 θ", ylabel="这串记录的似然",
+           title="记录固定为「先成功、后失败」")
+    ax.spines[["right", "top"]].set_visible(False)
+    save(fig, "第05课_两页记录的似然.png")
 
 
 def fig_locker_feedback():
@@ -1945,6 +2107,62 @@ def fig_shooting_variance():
     save(fig, "第02课_组内波动与组间波动.png")
 
 
+def fig_marker_rail():
+    fig, ax = plt.subplots(figsize=(6.3, 4.1), layout="constrained")
+    target = np.array([6, 4])
+    closest = np.array([4, 2])
+    for radius in (1.5, np.linalg.norm(target - closest), 4):
+        ax.add_patch(plt.Circle(target, radius, fill=False, color=GRAY, lw=1.3))
+    ax.axline((0, 6), (6, 0), color=BLUE, lw=2.6, label="可移动的斜轨")
+    ax.plot(*zip(target, closest), ls="--", color=GREEN, lw=2)
+    ax.scatter(*target, color=RED, s=52, zorder=4)
+    ax.scatter(*closest, color=GREEN, s=65, zorder=4)
+    ax.annotate("想放的位置 (6, 4)", target, (9, 8), textcoords="offset points")
+    ax.annotate("轨上最近点 (4, 2)", closest, (30, -6), textcoords="offset points",
+                bbox=dict(facecolor="white", edgecolor="none", alpha=0.9, pad=1))
+    ax.set(xlim=(0, 9), ylim=(-0.5, 6.8), aspect="equal",
+           xlabel="横向位置（格）", ylabel="纵向位置（格）")
+    ax.legend(loc="upper left")
+    save(fig, "第13课_斜轨与最近点.png")
+
+
+def fig_dimmer_limits():
+    fig, axes = plt.subplots(1, 2, figsize=(8, 3.4), sharey=True, layout="constrained")
+    x = np.linspace(3, 11, 350)
+    for ax, cap, title in zip(axes, (5, 10), ("上限 5 格", "上限 10 格")):
+        feasible = np.linspace(x[0], cap, 180)
+        optimum = min(cap, 8)
+        ax.axvspan(x[0], cap, color="#e9f2fa")
+        ax.plot(x, (x - 8)**2 / 2, color=GRAY, ls="--")
+        ax.plot(feasible, (feasible - 8)**2 / 2, color=BLUE, lw=2.6)
+        ax.axvline(cap, color=RED, lw=1.6)
+        ax.scatter(optimum, (optimum - 8)**2 / 2, color=GREEN, s=68, zorder=5)
+        label_xy = (6.0, 6.2) if cap < 8 else (6.0, 3.6)
+        ax.annotate(f"最低点在 {optimum} 格", (optimum, (optimum - 8)**2 / 2),
+                    xytext=label_xy, arrowprops=dict(arrowstyle="-", color=GRAY),
+                    bbox=dict(facecolor="white", edgecolor="none", alpha=0.9, pad=1))
+        ax.set(xlim=(3, 11), ylim=(-0.9, 13), xticks=[3, 5, 8, 10],
+               xlabel="旋钮位置（格）", title=title)
+    axes[0].set_ylabel("偏离目标的损失（分）")
+    save(fig, "第14课_两种上限与最低点.png")
+
+
+def fig_dual_bounds():
+    fig, ax = plt.subplots(figsize=(6.3, 3.7), layout="constrained")
+    lam = np.linspace(0, 6, 200)
+    ax.plot(lam, 3 * lam - lam**2 / 2, color=BLUE, lw=2.5, label="每个乘子给出的下界")
+    ax.axhline(8, color=GRAY, ls="--", label="可行方案给出的上界 8")
+    ax.axhline(4.5, color=GREEN, ls=":", label="原问题最低损失 4.5")
+    ax.scatter([2, 3], [4, 4.5], c=[BLUE, GREEN], s=55, zorder=4)
+    ax.annotate("乘子 2：下界 4", (2, 4), xytext=(0.15, 5.5),
+                arrowprops=dict(arrowstyle="-", color=GRAY))
+    ax.annotate("乘子 3：下界 4.5", (3, 4.5), xytext=(3.25, 6.0),
+                arrowprops=dict(arrowstyle="-", color=GRAY))
+    ax.set(xlim=(0, 6), ylim=(-0.4, 10.6), xlabel="不等式乘子", ylabel="损失（分）")
+    ax.legend(loc="upper center", fontsize=9, ncol=2, frameon=False)
+    save(fig, "第15课_乘子给出的损失下界.png")
+
+
 if __name__ == "__main__":
     fig_vector()
     fig_inner()
@@ -1981,6 +2199,17 @@ if __name__ == "__main__":
     fig_delivery_times()
     fig_locker_feedback()
     fig_printer_update()
+    fig_printer_likelihood()
+    fig_fisher_print_rate()
+    fig_beta_print_update()
+    fig_print_prediction_loss()
+    fig_printer_alert()
+    fig_quiz_batch_counts()
+    fig_wait_time_descent()
+    fig_step_size_contours()
+    fig_marker_rail()
+    fig_dimmer_limits()
+    fig_dual_bounds()
     fig_first_shot_probability()
     fig_arrival_marginal_density()
     fig_quadratic_contours()
